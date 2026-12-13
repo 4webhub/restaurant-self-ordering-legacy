@@ -2,6 +2,8 @@
 
 An early self-service table ordering system built for real restaurant table operations—the foundation that later evolved over year into **Smart Dining OS**.
 
+> **Important:** **Composer** and the **Stripe PHP SDK (`stripe/stripe-php`)** must be installed in the project if you use card checkout (`api.php` / Stripe Checkout), so `vendor/autoload.php` can load the Stripe library.
+
 Free to use, inspect, and adapt for learning or small restaurant setups.
 
 ---
@@ -23,14 +25,12 @@ Free to use, inspect, and adapt for learning or small restaurant setups.
 
 ---
 
-## Setup Notes
+## Requirements & Setup Notes
 
-1. Copy the project files into your PHP web server root (for example XAMPP/LAMPP on `localhost` or a Linux web server).
-2. Create a MariaDB/MySQL database and import `ordering_db.sql`.
-3. Configure your database connection (and Stripe keys if testing card checkout) in `config.php`.
-4. Note that this is an **early legacy build**—for multi-language workflows, QR digital waiter, WhatsApp takeaway, digital wallets, HACCP modules, and full payment/invoice tooling, see **Smart Dining OS** and **Stripe Payment Suite**.
-
----
+* **PHP & Database:** PHP 8.1+ (PDO MySQL) and MariaDB/MySQL.
+* **Composer & Stripe PHP SDK (Required for Stripe Checkout):** Install [Composer](https://getcomposer.org/) and `stripe/stripe-php` in the project directory:
+  ```bash
+  composer require stripe/stripe-php
 
 ## License
 
