@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>TOMIK - Self-Service Ordering</title>
+<!--build:css-->
+<!-- Custom-Files -->
+<link rel="stylesheet" href="css/bootstrap.css">
+<!-- Bootstrap-Core-CSS -->
+<link rel="stylesheet" href="css/style.css" type="text/css" media="all" />
+<link rel="stylesheet" href="css/font-awesome.min.css" type="text/css" media="all" />
+<!-- Style-CSS -->
+<link rel="stylesheet" href="fonts/icofont/icofont.css">
+<!-- Font-Awesome-Icons-CSS -->
+<!-- //Custom-Files -->
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://unpkg.com/feather-icons"></script>
+<script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+<!-- SweetAlert2 -->
+<!-- //Web-Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@200;400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,300;0,400;0,500;0,600;0,700;1,100&display=swap" rel="stylesheet">
+
+<!-- //Web-Fonts -->
+<style>
+  body { font-size: 14px; font-weight: 400; font-family: 'Poppins', sans-serif; margin:0; padding:0; background:#f9f9f9; color:#222; }
+  header { text-align:center; padding:18px 12px; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,0.06); }
+  h1 { font-family: 'Poppins', sans-serif; font-weight: 700; margin:0; font-size:20px; }
+  .container { display:flex; gap:12px; padding:14px; flex-wrap:wrap; }
+  .category h3 { font-family: 'Poppins', sans-serif; font-size:20px; color: #2b343d; }
+  .menu { flex:3; font-family: 'Poppins', sans-serif; font-size:20px; display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px; }
+  .cart { flex:1; min-width:300px; background:#fff; border-radius:8px; padding:14px; box-shadow:0 1px 6px rgba(0,0,0,0.06); height:fit-content; }
+  .dish { background:#fff; border-radius:4px; padding:10px; box-shadow:0 1px 6px rgba(0,0,0,0.06); text-align:center; display:flex; flex-direction:column; gap:8px; }
+  .dish img { width:100%; height:140px; object-fit:cover; border-radius:8px; }
+  .dish h4 { margin:0; font-family: 'Poppins', sans-serif; font-size:15px; color: #2b343d; }
+  .dish p { margin:0; font-size:14px; color:#555; }
+  .dish .price { font-weight:600; font-size:20px; margin-top:auto; color:#ae4e11; }
+  .dish button { color: #fff; letter-spacing: 1px; cursor:pointer; font-size: 15px; margin-top:auto; padding: 12px 20px; background: #28bb45; border: 1px solid #c1c0c0; border-radius: 4px; }
+  .dish button:hover { color: #fff; background: #28a745; border-color: #05c46b; }
+  .cart h2 { font-family: 'Poppins', sans-serif; margin:0 0 10px 0; font-size:18px; }
+  .cart ul { list-style:none; padding:0; margin:0; max-height:380px; overflow:auto; }
+  .cart li { display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px dashed #eee; }
+  .qty-btn { border:none; background:#eee; padding:4px 8px; border-radius:4px; cursor:pointer; }
+  .btn-place, .btn-pay { display:block; width:100%; padding:12px; margin-top:12px; color:#fff; font-size:16px; border:none; border-radius:6px; cursor:pointer; }
+  .btn-place { background:#2c2e2f; }
+  .btn-pay { background:#ffc43b; }
+  .btn-cash { background:#28a745; margin-top:8px; }
+  .small { font-size:13px; color:#666; }
+  @media (max-width:900px) {
+    .container { flex-direction:column; padding:8px; }
+    .cart { min-width:auto; order:-1; }
+  }
+</style>
+<style>
+
+  #backToTop {
+  display: none; /* Hidden by default */
+  position: fixed;
+  bottom: 1.5%;
+  right: 2%;
+  z-index: 100000;
+  width: 40px;
+  height: 40px;
+  font-size: 1.25rem;
+  color: #fff;
+  background-color: #2b343d !important;
+  opacity: 1;
+  justify-content: center;
+  align-items: center;
+  border-radius: 4px;
+  transition: all 0.4s;
+  -webkit-transition: all 0.4s;
+  -o-transition: all 0.4s;
+  -moz-transition: all 0.4s;
+  box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
+  }
+
+  #backToTop:hover {
+    color: #fff;
+    font-size: 1.25rem;
+    background: #2b343d;
+    transform: scale(1.1);
+  }
+  nav a {
+  margin: 0 6px;
+  font-size: 14px;
+  text-decoration: none;
+  color: #2b343d;
+  font-weight: 500;
+}
+nav a:hover {
+  color: #ae4e11;
+}
+h3 {
+  scroll-margin-top: 80px; /* avoids overlap by fixed nav */
+  }
+  
+.category-nav {
+  background: #fff;
+  padding: 10px;
+  text-align: center;
+  position: sticky;
+  top: 60px; /* adjust if header is taller */
+  z-index: 99;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+.category-nav a {
+  margin: 0 8px;
+  text-decoration: none;
+  color: #333;
+  font-weight: 500;
+}
+.category-nav a:hover {
+  color: #ae4e11;
+}
+h2 {
+  margin-top: 40px;
+  scroll-margin-top: 100px; /* avoids header overlap */
+}
+</style>
+</head>
+<body>
+<!-- Back to Top Button -->
+<button id="backToTop" title="Go to top"><i class="icofont-stylish-up"></i></button>
+<header>
+<nav style="background:#fff; padding:10px; text-align:center; box-shadow:0 1px 3px rgba(0,0,0,0.06);">
+  <a href="#Breakfast">Breakfast</a> |
+  <a href="#Brunch">Brunch</a> |
+  <a href="#Burgers">Burgers</a> |
+  <a href="#KidsMenu">Kids Menu</a> |
+  <a href="#Sandwiches">Sandwiches</a> |
+  <a href="#Salads">Salads</a> |
+  <a href="#Soup&Sides">Soup & Sides</a> |
+  <a href="#Desserts">Desserts</a> |
+  <a href="#Juices">Juices</a> |
+  <a href="#Softdrinks">Soft drinks</a> |
+  <a href="#Water">Water</a> |
+  <a href="#Beer">Beer</a> |
+  <a href="#Wine">Wine</a> |
+  <a href="#Coffee">Coffee</a> |
+  <a href="#Sauces">Sauces</a> |
+  <a href="#DailyDeals">Daily Deals</a> |
+  <a href="#AddYourFavoriteExtras">Add Your Favorite Extras</a>
+</nav>
+
+<a class="navbar-brand" href="index.html">
+<img class="img-resposive" src="images/logo.png" alt="logo">
+</a>
+  <h1>Restaurant - Self-Service Ordering</h1>
+  <div class="small" id="home">Minimum order per person €17 • Breakfast served until 11:30 (Portugal)</div>
+</header>
+  
+<!---menu--->
+<div class="container">
+  <div class="menu" id="menu"></div>
+
+  <aside class="cart">
+    <h2>Your Cart (Table <span id="tableNumber">-</span>)</h2>
+    <ul id="cart"></ul>
+    <p class="small">Subtotal: €<span id="subtotal">0.00</span></p>
+    <p class="small">Tip: €<span id="tipAmount">0.00</span></p>
+    <p style="font-weight:700; margin-top:6px;">Total: €<span id="total">0.00</span></p>
+
+    <button class="btn-place" onclick="placeOrder()">Place order (send to kitchen)</button>
+    <button class="btn-pay" onclick="startPaymentFlow()">Proceed with payment</button>
+  </aside>
+
+<script>
+/* ============= Sample menu (12+ categories) =============
+ Replace or fetch from backend if you have get_products endpoint.
+ (demo images used)
+======================================================== */
+const menuData = [
+  {id:1, category:"Breakfast", name:"English Grill", price:10.75, img:"images/eng.jpg", desc:"2 slices of bacon, 1 sausage, grilled tomato, mushrooms, baked beans, 1 fried egg, 1 buttered toast, and 1 hash brown."},
+  {id:2, category:"Breakfast", name:"2 x Plain Pancakes with 2 x bacon maple syrup", price:9.50, img:"images/10.jpg", desc:"2 x Plain Pancakes served with 2x bacon + maple syrup"},
+  {id:3, category:"Burgers", name:"100% Lean Beef Burger", price:12.00, img:"images/1.jpg", desc:"100% Lean Beef Burger – with lettuce, tomato & fried onion, served with chips + Add your favourite extras!"},
+  {id:4, category:"Sandwiches", name:"Billy", price:7.75, img:"images/noimage.jpg", desc:"Goat’s cheese, rocket, honey & walnuts."},
+  {id:5, category:"Soup & Sides", name:"Vegetable Soup", price:4.50, img:"images/vegieSoup.jpg", desc:"TOMIK Recipe Vegetable Soup - a fresh, hearty,and comforting choice."},
+  {id:6, category:"Salads", name:"Caesar Salad + Chicken", price:15.50, img:"images/caesar2.jpg", desc:"Crispy bacon, grilled chicken, boiled egg, lettuce, croutons, Parmesan cheese, and homemade Caesar dressing with Chicken."},
+  {id:7, category:"Sauces", name:"Garlic Sauce", price:1.50, img:"images/noimage.jpg", desc:"Homemade garlic sauce"},
+  {id:8, category:"Juices", name:"Orange Juice", price:3.50, img:"images/juices.jpg", desc:"Freshly squeezed orange juice 350ml"},
+  {id:9, category:"Soft drinks", name:"Coca Cola", price:2.15, img:"images/softdrinks.jpg", desc:"Soft drinks: Coca-Cola served with ice and slice of lemon."},
+  {id:10, category:"Water", name:"Mineral Water", price:1.60, img:"images/castello-20cl.jpg", desc:"Sparkling natural mineral water Castelo 20cl"},
+  {id:11, category:"Beer", name:"Caneca", price:3.00, img:"images/sbock.jpg", desc:"Super Bock Fresh draft beer 500ml"},
+  {id:12, category:"Wine", name:"Red Wine", price:3.00, img:"images/tinto.jpg", desc:"Red Wine Glass<br/> M.J. Freitas ( Setubal )"},
+  {id:13, category:"Coffee", name:"Cappuccino", price:4.10, img:"images/cappuccino.jpg", desc:"Double shot of espresso, combined with hot steamed milk and finally finished with a layer of foam and chocolate Sprinkles"},
+  {id:14, category:"Desserts", name:"Chocolate Cake Gluten Free", price:7.50, img:"images/gfChocolate.jpg", desc:"TOMIK recipe The Most Amazing Homemade Gluten free Chocolate Cake is full of moist, chocolate perfection."},
+  {id:15, category:"Burgers", name:"Grilled Chicken Breast Burger", price:12.00, img:"images/breast.jpg", desc:"TOMIK Chicken Breast Burger – with lettuce, tomato & onion, served with chips + Add your favourite extras!"},
+  {id:16, category:"Burgers", name:"Falafel Burger", price:12.75, img:"images/falafel.jpg", desc:"TOMIK Homemade Falafel Burger – with lettuce, tomato & fried onion, served with chips + Add your favourite extras!"},
+  {id:17, category:"Burgers", name:"Bom Dia", price:15.00, img:"images/bomdia.jpg", desc:"100% lean beef, bacon, onion & fried egg, served with chips + Add your favourite extras!"},
+  {id:18, category:"Burgers", name:"Monchique", price:15.00, img:"images/monchique.jpg", desc:"100% lean beef, chourizo, onion, lettuce & tomato, served with chips + Add your favourite extras!"},
+  {id:19, category:"Burgers", name:"Crispy Chicken Strips Burger", price:11.70, img:"images/stripsBurger.jpg", desc:"TOMIK Chicken Strips Burger – with lettuce, tomato & onion, served with chips + Add your favourite extras!"},
+  {id:20, category:"Burgers", name:"OMG Burger", price:18.50, img:"images/omg.jpg", desc:" Choose from: Beef, Grilled Chicken, Crispy Chicken, or Falafel with cheese, bacon, fried onion, tomato, beetroot, pineapple, lettuce, served with chips."},
+  {id:21, category:"Burgers", name:"Bean Burger", price:12.75, img:"images/bean.jpg", desc:" TOMIK Bean Burger – with lettuce, tomato & onion, with spicy Mexican bean salsa, served with chips."},
+  {id:22, category:"Breakfast", name:"2 x Plain Pancakes fruits + yoghurt & nuts", price:9.50, img:"images/10.jpg", desc:"2 x Plain Pancakes served with fruits + yoghurt & nuts"},
+  {id:23, category:"Breakfast", name:"2 x Gluten Free served with 2 x bacon + maple syrup", price:11.50, img:"images/10.jpg", desc:"2 x Gluten Free Pancakes served with 2 x bacon + mapple syrup"},
+  {id:24, category:"Breakfast", name:"2 x Gluten Free with fruits + yoghurt & nuts", price:11.50, img:"images/10.jpg", desc:"2 x Gluten Free Pancakes served with 2x bacon + maple syrup"},
+  {id:25, category:"Sandwiches", name:"Atomik", price:8.75, img:"images/noimage.jpg", desc:"Grilled chicken breast, brie cheese, rocket, tomato & sweet chili sauce."},
+  {id:26, category:"Sandwiches", name:"BLT", price:7.50, img:"images/noimage.jpg", desc:"Crispy bacon, lettuce, tomato & mayonnaise."},
+  {id:27, category:"Sandwiches", name:"Cardini", price:9.75, img:"images/cardini.jpg", desc:"Grilled chicken breast, bacon, boiled egg, parmesan cheese, lettuce & homemade Caesar sauce"},
+  {id:28, category:"Sandwiches", name:"Salmon & Avocado toast", price:8.50, img:"images/salmonAvo.jpg", desc:"Ciabatta Multigrain + Cream Cheese + Avocado + Smoked Salmon"},
+  {id:29, category:"Salads", name:"TOMIK Premium Steak Salad", price:23.50, img:"images/steakSalad.jpg", desc:"Juicy steak, fresh vegetables, beets, onions, and cheese with a honey & garlic balsamic dressing."},
+  {id:30, category:"Salads", name:"TOMIK Grilled Beef Salad", price:15.00, img:"images/beefSalad.jpg", desc:"Fillet steak, mixed leaves, mint, coriander, cucumber, tomato, red onions, peanuts, and a spicy dressing."},
+  {id:31, category:"Salads", name:"Greek Salad", price:12.00, img:"images/greek.jpg", desc:"Feta cheese, olives, cucumber, peppers, red onions, oregano, tomato, and balsamic dressing."},
+  {id:32, category:"Salads", name:"Raw Energy Salad", price:12.50, img:"images/raw.jpg", desc:"Homemade hummus, carrot, beetroot, tomato, spring onion, mixed nuts, and balsamic dressing."},
+  {id:33, category:"Salads", name:"The Goat Cheese Salad", price:12.50, img:"images/thegoat.jpg", desc:"Grilled goat cheese, sun-dried tomatoes, carrot, tomato, spring onions, mixed leaves, mixed nuts, and balsamic dressing."},
+  {id:34, category:"Salads", name:"Thai Noodle Salad", price:9.00, img:"images/thai.jpg", desc:"Noodles, rocket, tomato, spring onion, coriander, and sesame Thai dressing."},
+  {id:35, category:"Salads", name:"Gluten Free Thai Noodle Salad", price:10.00, img:"images/thai.jpg", desc:"Gluten Free Noodles, rocket, tomato, spring onion, coriander, and sesame Thai dressing."},
+  {id:36, category:"Salads", name:"Thai Noodle Salad + Prawns", price:15.50, img:"images/thai.jpg", desc:"Crispy bacon, grilled chicken, boiled egg, lettuce, croutons, Parmesan cheese, and homemade Caesar dressing + Prawns"},
+  {id:37, category:"Salads", name:"Caesar Salad + Avocado", price:14.00, img:"images/caesar2.jpg", desc:"Crispy bacon, boiled egg, lettuce, croutons, Parmesan cheese, and homemade Caesar dressing + Avocado"},
+  {id:38, category:"Salads", name:"Raw Energy Salad + Avocado", price:14.50, img:"images/raw.jpg", desc:"Homemade hummus, carrot, beetroot, tomato, spring onion, mixed nuts, and balsamic dressing + Avocado"},
+  {id:39, category:"Salads", name:"The Goat Cheese Salad + Avocado", price:14.50, img:"images/thegoat.jpg", desc:"Grilled goat cheese, sun-dried tomatoes, carrot, tomato, spring onions, mixed leaves, mixed nuts, and balsamic dressing + Avocado"},
+  {id:40, category:"Salads", name:"Gluten Free Thai Noodle Salad + Prawns", price:16.50, img:"images/thai.jpg", desc:"Gluten Free Noodles, rocket, tomato, spring onion, coriander, and sesame Thai dressing + Prawns"},
+  {id:41, category:"Salads", name:"Raw Energy Salad + Homemade Falafel", price:18.50, img:"images/raw.jpg", desc:"Homemade hummus, carrot, beetroot, tomato, spring onion, mixed nuts, and balsamic dressing + Homemade Falafel"},
+  {id:42, category:"Salads", name:"The Goat Cheese Salad + Homemade Falafel", price:18.50, img:"images/thegoat.jpg", desc:"Grilled goat cheese, sun-dried tomatoes, carrot, tomato, spring onions, mixed leaves, mixed nuts, and balsamic dressing + Homemade Falafel"},
+  {id:43, category:"Sauces", name:"Hot Chilli Sauce", price:1.50, img:"images/noimage.jpg", desc:"Homemade TOMIK sauce"},
+  {id:44, category:"Sauces", name:"Chilli Sauce", price:1.50, img:"images/noimage.jpg", desc:"Homemade sauce"},
+  {id:45, category:"Sauces", name:"Caesar Sauce", price:1.50, img:"images/noimage.jpg", desc:"Homemade Caesar sauce"},
+  {id:46, category:"Sauces", name:"TOMIK Sauce", price:1.50, img:"images/noimage.jpg", desc:"Homemade TOMIK sauce"},
+  {id:47, category:"Sauces", name:"Tartare Sauce", price:1.50, img:"images/noimage.jpg", desc:"Homemade TOMIK sauce"},
+  {id:48, category:"Juices", name:"Apple Juice", price:3.00, img:"images/juices.jpg", desc:"Freshly squeezed apple juice 350ml"},
+  {id:49, category:"Juices", name:"TOMIK TOMIK", price:6.50, img:"images/juices.jpg", desc:"Freshly squeezed lime + apple + pineapple + cucumber + spinach juice 440ml"},
+  {id:50, category:"Juices", name:"Daily Detox", price:5.50, img:"images/juices.jpg", desc:"Freshly squeezed carrot + apple + ginger + beetroot juice 440ml"},
+  {id:51, category:"Juices", name:"Base Juice", price:4.50, img:"images/juices.jpg", desc:"Freshly squeezed orange + apple + ginger juice 350ml"},
+  {id:52, category:"Soft drinks", name:"Coca Cola Zero", price:2.15, img:"images/softdrinks.jpg", desc:"Soft drinks: Coca-Cola Zero served with ice and slice of lemon."},
+  {id:53, category:"Soft drinks", name:"Fanta Orange", price:2.15, img:"images/softdrinks.jpg", desc:"Soft drinks: Fanta served with ice."},
+  {id:54, category:"Soft drinks", name:"7UP", price:2.15, img:"images/softdrinks.jpg", desc:"Soft drinks: 7UP served with ice and slice of lemon."},
+  {id:55, category:"Soft drinks", name:"Sprite", price:2.15, img:"images/softdrinks.jpg", desc:"Soft drinks: Sprite served with ice and slice of lemon."},
+  {id:56, category:"Soup & Sides", name:"Chicken Noodle Soup", price:5.00, img:"images/chickenNoodle.jpg", desc:"Hearty Chicken NoodleSoup made with chicken, fresh vegetables,and noodles"},
+  {id:57, category:"Water", name:"Castello 750ml", price:3.30, img:"images/castelo750ml.jpg", desc:"Sparkling natural mineral water Castelo 750ml"},
+  {id:58, category:"Water", name:"Vitalis 50cl", price:1.40, img:"images/vitalis50cl.jpg", desc:"Vitalis is a natural mineral water without gas 50cl"},
+  {id:59, category:"Water", name:"Vitalis 1,5L", price:2.20, img:"images/vitalis15L.jpg", desc:"Vitalis is a natural mineral water without gas 1,5L"},
+  {id:60, category:"Beer", name:"Imperial", price:2.00, img:"images/imperial.jpg", desc:"Super Bock Fresh draft beer 200ml"},
+  {id:61, category:"Wine", name:"White Wine", price:3.00, img:"images/branco.jpg", desc:"Dry White Wine Glass<br/> M.J. Freitas ( Setubal )"},
+  {id:62, category:"Wine", name:"Rose Wine", price:3.00, img:"images/rose.jpg", desc:"Rose Wine Glass<br/> M.J. Freitas ( Setubal )"},
+  {id:63, category:"Coffee", name:"Espresso", price:1.60, img:"images/espresso.jpg", desc:"Single shot of espresso"},
+  {id:64, category:"Coffee", name:"Flat White", price:2.60, img:"images/flatwhite.jpg", desc:"Single shot of espresso, combined with hot steamed milk"},
+  {id:65, category:"Coffee", name:"Latte", price:3.00, img:"images/latte.jpg", desc:"Italian origin made with single shot espresso and steamed milk served in a glass"},
+  {id:66, category:"Desserts", name:"Brownies", price:5.50, img:"images/brownies.jpg", desc:"The Most Amazing Homemade Brownies served with ice cream. This is the brownies you’ve been dreaming of !"},
+  {id:67, category:"Desserts", name:"Cookies", price:3.00, img:"images/cookies.jpg", desc:"TOMIK recipe Homemade Chocolate Chip Cookies"},
+  {id:68, category:"Desserts", name:"Carrot cake ( Homemade )", price:5.50, img:"images/carrotCake.jpg", desc:"TOMIK recipe Homemade Carrot Cake is the best Carrot Cake you’ll ever eat! Made with an abundance of fresh carrots, sweet spices and a rich cream cheese frosting."},
+  {id:69, category:"Soup & Sides", name:"Fish & Chips", price:12.50, img:"images/fishchips.jpg", desc:"TOMIK Recipe – Homemade beer-battered fish & chips, served with homemade tartar sauce. Crispy, golden, and full of flavor!"},
+  {id:70, category:"Soup & Sides", name:"Gluten Free Fish & Chips", price:13.50, img:"images/fishchips.jpg", desc:"TOMIK Recipe – Homemade beer-battered Gluten free fish & chips, served with homemade tartar sauce. Crispy, golden, and full of flavor!"},
+  {id:71, category:"Soup & Sides", name:"Chicken Strips", price:12.50, img:"images/strips.jpg", desc:"TOMIK Original Recipe – Famous Crispy Chicken Strips, served with TOMIK sauce & chips. Crunchy, juicy, and full of flavor!"},
+  {id:72, category:"Soup & Sides", name:"Gluten Free Chicken Strips", price:13.50, img:"images/strips.jpg", desc:"TOMIK Original Recipe – Famous Gluten Free Crispy Chicken Strips, served with TOMIK sauce & chips. Crunchy, juicy, and full of flavor!"},
+  {id:73, category:"Soup & Sides", name:"Marinated Prawns", price:23.00, img:"images/marinated.jpg", desc:"TOMIK Recipe Wild Tiger Prawns - in sweet & spicy sauce, served with freshly baked bread or crinkle-cut chips"},
+  {id:74, category:"Soup & Sides", name:"Garlic Prawns", price:15.50, img:"images/garlic.jpg", desc:"TOMIK Recipe Garlic Prawns, served with freshly baked bread. Succulent, flavorful, and perfect for sharing!"},
+  {id:75, category:"Soup & Sides", name:"Quesadilla", price:10.00, img:"images/quesadilla.jpg", desc:"Spicy Mexican bean salsa, peppers, spring onions, and cheese in a toasted wrap."},
+  {id:76, category:"Soup & Sides", name:"Chicken Quesadilla", price:13.50, img:"images/quesadilla.jpg", desc:"Spicy Mexican bean salsa, peppers, spring onions, and cheese in a toasted wrap with chicken."},
+  {id:77, category:"Soup & Sides", name:"Stir Fry Plain", price:10.00, img:"images/stirfry.jpg", desc:"Noodle stir-fry with honey and soy sauce, onions, garlic, mushrooms, carrots, peppers, fresh chili, spring onions, and sesame seeds."},
+  {id:78, category:"Soup & Sides", name:"Stir Fry Gluten Free", price:11.00, img:"images/stirfry.jpg", desc:"Gluten Free Noodle stir-fry with honey and soy sauce, onions, garlic, mushrooms, carrots, peppers, fresh chili, spring onions, and sesame seeds."},
+  {id:79, category:"Soup & Sides", name:"Plain Stir Fry Chicken", price:13.50, img:"images/stirfry.jpg", desc:"Noodle stir-fry with honey and soy sauce, onions, garlic, mushrooms, carrots, peppers, fresh chili, spring onions, and sesame seeds with Chicken."},
+  {id:80, category:"Soup & Sides", name:"Plain Stir Fry Prawns", price:16.50, img:"images/stirfryprawns.jpg", desc:"Noodle stir-fry with honey and soy sauce, onions, garlic, mushrooms, carrots, peppers, fresh chili, spring onions, and sesame seeds with Prawns."},
+  {id:81, category:"Soup & Sides", name:"Gluten Free Stir Fry Chicken", price:14.50, img:"images/stirfry.jpg", desc:"Gluten Free Noodle stir-fry with honey and soy sauce, onions, garlic, mushrooms, carrots, peppers, fresh chili, spring onions, and sesame seeds with Chicken."},
+  {id:82, category:"Soup & Sides", name:"Gluten Free Stir Fry Prawns", price:17.50, img:"images/stirfryprawns.jpg", desc:"Gluten Free Noodle stir-fry with honey and soy sauce, onions, garlic, mushrooms, carrots, peppers, fresh chili, spring onions, and sesame seeds with Prawns."},
+  {id:83, category:"Soup & Sides", name:"Potato Wedges", price:3.00, img:"images/noimage.jpg", desc:"Potato Wedges make for a great appetizer snack"},
+  {id:84, category:"Soup & Sides", name:"Loaded Potato Wedges", price:8.50, img:"images/loadedwedges.jpg", desc:"Potato Wedges Loaded with bacon & cheese make for a great starter appetizer or snack"},
+  {id:85, category:"Daily Deals", name:"Monday Deal - Garlic Prawns", price:39.00, img:"images/garlic.jpg", desc:"Every Monday 2 x Garlic Prawns + Bottle of natural green wine Campo da Vinha €39.00 (instead of €43.50)"},
+  {id:86, category:"Daily Deals", name:"Tuesday Deal - Chicken Strips & White Wine", price:36.00, img:"images/strips.jpg", desc:"Every Tuesday 2 x Chicken Strips + Bottle of white wine Adega de Borba €36.00 (instead of €40.00)"},
+  {id:87, category:"Daily Deals", name:"Wednesday Deal - Quesadilla Fiesta & Wine", price:38.00, img:"images/quesadillaChicken_n.jpg", desc:"Every Wednesday 2 x Quesadilla with chicken + Bottle of red wine Adega de Borba €38.00 (instead of €42.00)"},
+  {id:88, category:"Daily Deals", name:"Thursday Deal - Stir Fry Lovers", price:41.00, img:"images/stirfryprawns.jpg", desc:"Every Thursday 2 x Stir Fry Prawns + Bottle of natural green wine Campo da Vinha €41.00 (instead of €45.50)"},
+  {id:89, category:"Daily Deals", name:"Friday Deal - Fish & Chips Special", price:34.00, img:"images/fishchips.jpg", desc:"Every Friday 2 x Fish & Chips + Bottle of natural green wine €34.00 (instead of €37.50)"},
+  {id:90, category:"Daily Deals", name:"Saturday Deal – Salad & Wine Option A", price:41.00, img:"images/beefSalad.jpg", desc:"Every Saturday Option A: 2 x Grilled Beef Salad + Bottle of red wine Adega de Borba €41.00 (instead of €46.00)"},
+  {id:91, category:"Daily Deals", name:"Saturday Deal – Salad & Wine Option B", price:41.00, img:"images/caesar2.jpg", desc:"Every Saturday Option B: 2 x Caesar Salad Chicken + Bottle of white wine Adega de Borba €41.00 (instead of €46.00)"},
+  {id:92, category:"Wine", name:"Adega de Borba Bottle", price:15.00, img:"images/adegadeborba.jpg", desc:"Adega de Borba ( Alentejanoo )<br/> Branco, Rosé or Tinto (Bottle). Please confirm with restaurant staff which wine you would like."},
+  {id:93, category:"Wine", name:"Ribafreixo Cashmere Rosé 2022 Bottle", price:35.00, img:"images/cashmere-rose-2020.jpg", desc:"Ribafreixo ( Alentejano ) Cashmere Rosé 2022<br/> 86 pts Revista de Vinhos – A blend of lychees and ripe currants. Smooth on the palate, with exuberant freshness and mineral notes."},
+  {id:94, category:"Wine", name:"Marquês De Borba Tinto Bottle", price:25.00, img:"images/marquesborbatinto.jpg", desc:"( Alentejano ) Aroma: Excellent aromatic concentration. Intense fruit, with notes of blackberries, cassis, and preserves. Soft tannins. <br/>Taste: Good balance between fruit, acidity, and tannins."},
+  {id:95, category:"Wine", name:"Marquês De Borba Branco Bottle", price:25.00, img:"images/marquesbranco.jpg", desc:"( Alentejano ) Light citrine color. On the nose, citrus notes with a slight mineral touch. Good structure, with well-marked and balanced acidity. Quality fruit and a long finish."},
+  {id:96, category:"Breakfast", name:"Omelette", price:10.50, img:"images/omelette.jpg", desc:"Omelette with 2 x eggs with cheddar cheese & spinach served with 2 white slices of buttered toasts"},
+  {id:97, category:"Breakfast", name:"Fried Eggs with Chorizo", price:10.00, img:"images/chorizoeggs.jpg", desc:"Fried 2 x eggs ( or scrumbled ) in olive oil with slices of chorizo served with buttered ciabatta ( white or seeded )"},
+  {id:98, category:"Breakfast", name:"Mediterranean Toast", price:9.50, img:"images/mediterranian.jpg", desc:"Toasted ciabatta (white or seeded) topped with fresh tomato, avocado, feta cheese, and extra virgin olive oil. A light and healthy Spanish-style breakfast."},
+  {id:99, category:"Breakfast", name:"Seasonal Fruit Salad", price:8.50, img:"images/fruitsalad.jpg", desc:"Seasonal Fruit Salad with Greek yogurt and nuts (Gluten-Free)"},
+  {id:100, category:"Breakfast", name:"Mediterranean Toast", price:8.50, img:"images/muesli.jpg", desc:"Toasted muesli with Greek yoghurt, honey & fruits."},
+  {id:101, category:"Coffee", name:"Affogato", price:6.75, img:"images/affogato.jpg", desc:"Ice cream vanilla affogato ( drowned ) in a hot double espresso shot."},
+  {id:102, category:"Coffee", name:"Iced Coffee", price:4.80, img:"images/iced.jpg", desc:"Double espresso shot served over ice, with or without milk."},
+  {id:103, category:"Add Your Favorite Extras", name:"+ Prawns (on the side)", price:6.50, img:"images/noimage.jpg", desc:"Enhance your salad with a side of prawns."},
+  {id:104, category:"Add Your Favorite Extras", name:"+ Falafels (Homemade on the side)", price:6.00, img:"images/noimage.jpg", desc:"Enhance your salad with a side of Falafels (Homemade)."},
+  {id:105, category:"Add Your Favorite Extras", name:"+ Avocado (on the side)", price:2.00, img:"images/noimage.jpg", desc:"Enhance your salad with a side of Avocado."},
+  {id:106, category:"Add Your Favorite Extras", name:"+ Grilled Chicken (on the side)", price:3.50, img:"images/noimage.jpg", desc:"Enhance your salad with a side of Grilled Chicken."},
+  {id:107, category:"Add Your Favorite Extras", name:"+ Tuna (on the side)", price:2.30, img:"images/noimage.jpg", desc:"Enhance your salad with a side of Tuna."},
+  {id:108, category:"Coffee", name:"Coffee Deal for Two", price:10.50, img:"images/cofeeandcake.jpg", desc:"Two Coffee Lattes + Tatiana’s Signature Chocolate Cake - €10.50 (was €12.50)"},
+  {id:109, category:"Desserts", name:"Tatiana’s Signature Chocolate Cake", price:6.50, img:"images/cofeeandcake.jpg", desc:"Tatiana’s Signature Chocolate Cake for Two"},
+  {id:110, category:"Brunch", name:"English Grill", price:10.75, img:"images/eng.jpg", desc:"2 slices of bacon, 1 sausage, grilled tomato, mushrooms, baked beans, 1 fried egg, 1 buttered toast, and 1 hash brown."},
+  {id:111, category:"Breakfast", name:"Vegetarian Grill", price:9.00, img:"images/veggrill.jpg", desc:"Sautéed spinach, tomato, mushrooms, beans,1 Fried egg, 1 buttered toast."},
+  {id:112, category:"Brunch", name:"Vegetarian Grill", price:9.00, img:"images/veggrill.jpg", desc:"Sautéed spinach, tomato, mushrooms, beans,1 Fried egg, 1 buttered toast."},
+  {id:113, category:"Brunch", name:"Salmon & Avocado toast with poached eggs", price:10.50, img:"images/salmon_avo_eggs_n.jpg", desc:"Multigrain toast topped with cream cheese, fresh avocado, smoked salmon, and two perfectly poached eggs."},
+  {id:114, category:"Brunch", name:"Fried Eggs with Chorizo", price:10.00, img:"images/chorizoeggs.jpg", desc:"Fried 2 x eggs ( or scrumbled ) in olive oil with slices of chorizo served with buttered ciabatta ( white or seeded )"},
+  {id:115, category:"Brunch", name:"Cheese and Spinach Omelette", price:10.50, img:"images/brunchOmelette.jpg", desc:"Omelette with 2 x eggs with cheddar cheese & spinach served with 2 white slices of buttered toasts"},
+  {id:116, category:"Brunch", name:"Cheese and Ham Omelette", price:10.50, img:"images/brunchOmelette.jpg", desc:"Omelette with 2 x eggs with cheddar cheese & ham served with 2 white slices of buttered toasts"},
+  {id:117, category:"Breakfast", name:"Cheese and Spinach Omelette", price:10.50, img:"images/omelette.jpg", desc:"Omelette with 2 x eggs with cheddar cheese & spinach served with 2 white slices of buttered toasts"},
+  {id:118, category:"Breakfast", name:"Cheese and Ham Omelette", price:10.50, img:"images/omelette.jpg", desc:"Omelette with 2 x eggs with cheddar cheese & ham served with 2 white slices of buttered toasts"},
+  {id:119, category:"Kids Menu", name:"Kids Crispy Chicken Strips", price:6.50, img:"images/strips.jpg", desc:"Crispy Chicken Strips for Kids (4 per portion), served with TOMIK sauce and chips. Crunchy, juicy, and full of flavor!"},
+  {id:120, category:"Kids Menu", name:"Kids Fish and Chips", price:6.50, img:"images/fishchips.jpg", desc:"Kids Fish and Chips (2 per portion), served with TOMIK sauce and chips. Juicy, and full of flavor!"},
+  {id:121, category:"Kids Menu", name:"Gluten Free Kids Crispy Chicken Strips", price:7.50, img:"images/strips.jpg", desc:"Gluten Free Crispy Chicken Strips for Kids (4 per portion), served with TOMIK sauce and chips. Crunchy, juicy, and full of flavor!"},
+  {id:122, category:"Kids Menu", name:"Gluten Free Kids Fish and Chips", price:7.50, img:"images/fishchips.jpg", desc:"Gluten Free Kids Fish and Chips (2 per portion), served with TOMIK sauce and chips. Juicy, and full of flavor!"},
+  
+];
+
+let tableNumber = null;
+let cart = []; // {id,name,price,qty}
+let tip = 0;
+
+/* ---------- helper UI ---------- */
+function renderMenu(){
+  const menuDiv = document.getElementById('menu');
+  menuDiv.innerHTML = '';
+
+  const cats = [...new Set(menuData.map(m => m.category))];
+
+  cats.forEach(cat=>{
+    // create anchor + category title
+    const anchor = document.createElement('a');
+    anchor.id = cat.replace(/\s+/g, '');
+    menuDiv.appendChild(anchor);
+
+    const h = document.createElement('h3');
+    h.style.gridColumn = '1/-1';
+    h.style.color = '#2b343d';
+    h.textContent = cat;
+    menuDiv.appendChild(h);
+
+    // render dishes of this category
+    menuData.filter(d=>d.category===cat).forEach(dish=>{
+      const el = document.createElement('div');
+      el.className = 'dish';
+      el.innerHTML = `
+        <img src="${dish.img}" alt="${dish.name}">
+        <h4>${dish.name}</h4>
+        <p>${dish.desc}</p>
+        <div class="price">€${dish.price.toFixed(2)}</div>
+        <button>Add  <i class="icofont-simple-right"></i></button>
+      `;
+      el.querySelector('button').addEventListener('click', ()=> addToCart(dish));
+      menuDiv.appendChild(el);
+    });
+  });
+}
+
+function refreshCartUI(){
+  const list = document.getElementById('cart');
+  list.innerHTML = '';
+
+  cart.forEach(it=>{
+    const li = document.createElement('li');
+    li.innerHTML = `
+      <div style="display:flex; gap:8px; align-items:center; width:100%;">
+        <div style="flex:1;">
+          ${it.name} <div class="small">€${it.price.toFixed(2)} x ${it.qty}</div>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button class="qty-btn" onclick="changeQty(${it.id}, -1)">−</button>
+          <span style="min-width:20px; text-align:center;">${it.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${it.id}, 1)">+</button>
+        </div>
+      </div>
+    `;
+    list.appendChild(li);
+  });
+
+  // считаем итог
+  const subtotal = cart.reduce((s,i)=> s + i.price * i.qty, 0);
+
+  // 👇 добавляем строку с subtotal внутрь списка
+  if(cart.length > 0){
+    const liTotal = document.createElement('li');
+    liTotal.style.fontWeight = 'bold';
+    liTotal.style.borderTop = '1px solid #ddd';
+    liTotal.style.marginTop = '6px';
+    liTotal.style.paddingTop = '6px';
+    liTotal.textContent = `Subtotal: €${subtotal.toFixed(2)}`;
+    list.appendChild(liTotal);
+  }
+
+  // обновляем нижние значения
+  document.getElementById('subtotal').innerText = subtotal.toFixed(2);
+  document.getElementById('tipAmount').innerText = tip.toFixed(2);
+  document.getElementById('total').innerText = (subtotal + tip).toFixed(2);
+}
+
+
+/* ---------- cart logic ---------- */
+/* ---------- cart logic ---------- */
+const dayMap = {
+  "Sunday": 0,
+  "Monday": 1,
+  "Tuesday": 2,
+  "Wednesday": 3,
+  "Thursday": 4,
+  "Friday": 5,
+  "Saturday": 6
+};
+
+function addToCart(dish){
+  // breakfast restriction: Portugal local time assumed
+  const now = new Date();
+  const day = now.getDay(); // 0=Sunday ... 6=Saturday
+  if(dish.category === 'Breakfast' && (now.getHours() > 11 || (now.getHours() === 11 && now.getMinutes() > 30))){
+    return Swal.fire({ icon:'warning', title:'Breakfast served till 11:30am', text:'Please choose another category' });
+  }
+
+  // daily deal restriction
+  for(const [dayName, dayNum] of Object.entries(dayMap)){
+    if(dish.name.includes(dayName + " Deal") && day !== dayNum){
+      return Swal.fire({
+        icon:'info',
+        title:`Available on ${dayName}s only`,
+        text:`This deal can only be ordered on ${dayName}!`
+      });
+    }
+  }
+
+  // prevent invalid or placeholder items from being added
+  if(!dish.id || dish.id === '__hold__') {
+    console.warn('Attempted to add invalid dish:', dish);
+    return;
+  }
+
+  const ex = cart.find(c=>c.id===dish.id);
+  if(ex){
+    ex.qty++;
+    Swal.fire({
+      toast: true,
+      position: 'top-end',
+      showConfirmButton: false,
+      timer: 1500,
+      icon: 'success',
+      title: `${dish.name} quantity updated (${ex.qty})`
+    });
+  } else {
+    cart.push({ id:dish.id, name:dish.name, price:+dish.price, qty:1 });
+    Swal.fire({
+      toast: true,
+      position: 'top-end',
+      showConfirmButton: false,
+      timer: 1500,
+      icon: 'success',
+      title: `${dish.name} added to cart`
+    });
+  }
+  
+  refreshCartUI();
+}
+
+function changeQty(id, delta){
+  const it = cart.find(i=>i.id===id);
+  if(!it) return;
+
+  it.qty += delta;
+
+  if(it.qty <= 0){
+    cart = cart.filter(i=>i.id!==id);
+    Swal.fire({
+      toast: true,
+      position: 'top-end',
+      showConfirmButton: false,
+      timer: 1500,
+      icon: 'info',
+      title: `${it.name} removed from cart`
+    });
+  } else {
+    Swal.fire({
+      toast: true,
+      position: 'top-end',
+      showConfirmButton: false,
+      timer: 1500,
+      icon: 'success',
+      title: `${it.name} quantity updated (${it.qty})`
+    });
+  }
+
+  refreshCartUI();
+}
+
+/* ---------- table selection (popup manual) ---------- */
+async function askTableNumber(){
+  const { value } = await Swal.fire({
+    title:'Enter table number',
+    input:'number',
+    inputAttributes:{ min:1 },
+    inputLabel: 'Table number',
+    allowOutsideClick:false,
+    preConfirm: v => {
+      if(!v || v <= 0) Swal.showValidationMessage('Enter valid table number');
+      return v;
+    }
+  });
+  if(value){
+    tableNumber = parseInt(value);
+    document.getElementById('tableNumber').innerText = tableNumber;
+
+    // New popup: inform about card/cash limits
+    await Swal.fire({
+      icon:'info',
+      title:'Payment info',
+      html: `
+        <p>⚠️ Minimum order for card payment: €37</p>
+        <p>For orders below €37, please pay with cash only.</p>
+      `,
+      confirmButtonText:'Got it',
+      allowOutsideClick:false
+    });
+  }
+}
+/* Ask table on load */
+(async ()=> {
+  await askTableNumber();
+  renderMenu();
+  refreshCartUI();
+})();
+
+/* ---------- Place order (send items as a pending order) ---------- */
+async function placeOrder(){
+  if(!tableNumber){
+    await askTableNumber();
+    if(!tableNumber) return;
+  }
+  if(cart.length === 0) return Swal.fire({ icon:'info', title:'Cart empty', text:'Please add items.' });
+
+  // compute subtotal for this cart only
+  const subtotal = cart.reduce((s,i)=> s + i.price * i.qty, 0);
+
+  // Check if table already has pending orders (via API) — if not, enforce min 17
+  try {
+    const r = await fetch('api.php?action=check_table_pending', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ table_number: tableNumber })
+    });
+    const info = await r.json();
+    if(info.error) throw new Error(info.error);
+
+    if(!info.has_pending && subtotal < 17){
+      return Swal.fire({ icon:'warning', title:'Minimum order', text:'First order for table must be at least €17' });
+    }
+
+    // send place_order
+    const payload = { action:'place_order', table_number: tableNumber, items: cart, total: subtotal, tip: 0 };
+    const res = await fetch('api.php', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if(data.error) throw new Error(data.error);
+
+    await Swal.fire({ icon:'success', title:'Order placed', text:`Order #${data.order_id} placed for table ${tableNumber}` });
+    // вместо полного сброса — фиксируем subtotal в корзине
+    const lastTotal = subtotal;  // запомним сумму заказа
+    cart = [{ id:'__hold__', name:'Order placed', price:lastTotal, qty:1 }];
+    tip = 0;
+    refreshCartUI();
+    await Swal.fire({ 
+    icon:'success', 
+    title:'Order placed', 
+    text:`Order #${data.order_id} placed for table ${tableNumber}` 
+   });
+
+   // очищаем корзину полностью
+cart = [];
+tip = 0;
+refreshCartUI();
+
+// limit for payment
+async function selectPaymentMethod(){
+  if(!tableNumber){
+    await askTableNumber();
+    if(!tableNumber) return;
+  }
+
+  try {
+    // Получаем все pending orders для стола
+    const r = await fetch('api.php?action=get_pending_for_table',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ table_number: tableNumber })
+    });
+    const data = await r.json();
+    const pending = data.pending || [];
+
+    if(pending.length===0){
+      return Swal.fire({ icon:'info', title:'Nothing to pay' });
+    }
+
+    const subtotal = pending.reduce((s,o)=>s+parseFloat(o.total),0);
+
+    if(subtotal < 37){
+      Swal.fire({
+        icon:'info',
+        title:`Total €${subtotal.toFixed(2)}`,
+        text:'Payment with card available from €37. Please pay cash.'
+      });
+    } else {
+      Swal.fire({
+        icon:'info',
+        title:`Total €${subtotal.toFixed(2)}`,
+        text:'Card payment available. Cash also accepted.'
+      });
+    }
+
+  } catch(e){
+    console.error(e);
+    Swal.fire({ icon:'error', title:'Error', text:e.message });
+  }
+}
+// added limit for payment
+
+// показываем уведомление в списке корзины (без записи в БД!)
+const list = document.getElementById('cart');
+const li = document.createElement('li');
+li.style.fontStyle = 'italic';
+li.style.color = '#666';
+li.textContent = `Order #${data.order_id} placed. Subtotal: €${subtotal.toFixed(2)}`;
+list.appendChild(li);
+
+  } catch(err){
+    console.error(err);
+    Swal.fire({ icon:'error', title:'Error', text: err.message || 'Something went wrong' });
+  }
+}
+
+/* ---------- Payment flow (collect pending orders for this table) ---------- */
+async function startPaymentFlow(){
+  if(!tableNumber){
+    await askTableNumber();
+    if(!tableNumber) return;
+  }
+
+  // Get pending orders for table
+  try {
+    const r = await fetch('api.php?action=get_pending_for_table', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ table_number: tableNumber })
+    });
+    const data = await r.json();
+    if(data.error) throw new Error(data.error);
+
+    const pending = data.pending || [];
+    if(pending.length === 0) return Swal.fire({ icon:'info', title:'Nothing to pay', text:'Please place order first.' });
+
+    // compute subtotal across pending
+    const subtotal = pending.reduce((s,o) => s + parseFloat(o.total), 0);
+
+    // Tip selection (only now)
+    window.__selectedTip = null;
+    const tipHtml = `
+      <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+        <button style="padding:10px 18px;border-radius:6px;background:#ffc107;border:none;cursor:pointer" onclick="selectTip({type:'percent',value:0.05})">5%</button>
+        <button style="padding:10px 18px;border-radius:6px;background:#ffc107;border:none;cursor:pointer" onclick="selectTip({type:'percent',value:0.10})">10%</button>
+        <button style="padding:10px 18px;border-radius:6px;background:#ffc107;border:none;cursor:pointer" onclick="selectTip({type:'percent',value:0.15})">15%</button>
+      </div>
+      <hr>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+        <button style="padding:10px 18px;border-radius:6px;background:#28a745;border:none;color:#fff;cursor:pointer" onclick="selectTip({type:'fixed',value:2.5})">€2.5</button>
+        <button style="padding:10px 18px;border-radius:6px;background:#28a745;border:none;color:#fff;cursor:pointer" onclick="selectTip({type:'fixed',value:5})">€5</button>
+        <button style="padding:10px 18px;border-radius:6px;background:#28a745;border:none;color:#fff;cursor:pointer" onclick="selectTip({type:'fixed',value:10})">€10</button>
+      </div>
+      <div style="margin-top:8px;text-align:center;">
+        <button style="padding:8px 14px;border-radius:6px;background:#dc3545;border:none;color:#fff;cursor:pointer" onclick="selectTip({type:'none',value:0})">No Tip</button>
+      </div>
+      <hr>
+      <div style="display:flex; gap:8px; justify-content:center; margin-top:8px;">
+        <input id="swal-custom-percent" type="number" placeholder="% custom" style="width:100px;padding:6px;border-radius:6px;border:1px solid #ddd">
+        <button style="padding:8px 12px;border-radius:6px;border:none;background:#f0ad4e;cursor:pointer" onclick="selectCustomPercent()">Apply %</button>
+        <input id="swal-custom-fixed" type="number" placeholder="€ custom" style="width:100px;padding:6px;border-radius:6px;border:1px solid #ddd">
+        <button style="padding:8px 12px;border-radius:6px;border:none;background:#28a745;color:#fff;cursor:pointer" onclick="selectCustomFixed()">Apply €</button>
+      </div>
+    `;
+
+    const { value: tipChoice } = await Swal.fire({
+      title: `Pay for table ${tableNumber} — subtotal €${subtotal.toFixed(2)}`,
+      html: tipHtml,
+      showCancelButton: true,
+      cancelButtonText: 'Cancel',
+      confirmButtonText: 'Continue',
+      allowOutsideClick: false,
+      preConfirm: () => {
+        if(!window.__selectedTip) Swal.showValidationMessage('Please select tip or No Tip');
+        return window.__selectedTip;
+      }
+    });
+
+    // compute tip
+    let tipAmount = 0;
+    if(tipChoice){
+      if(tipChoice.type === 'percent') tipAmount = +(subtotal * tipChoice.value).toFixed(2);
+      else if(tipChoice.type === 'fixed') tipAmount = +(+tipChoice.value).toFixed(2);
+      else tipAmount = 0;
+    } else tipAmount = 0;
+
+    // show message depending on tip
+    if(tipAmount === 0){
+      await Swal.fire({ icon:'warning', title:'Oh no...', text:'The chef will be very sad 😢', confirmButtonText:'Continue' });
+    } else {
+      await Swal.fire({ icon:'success', title:'Thank you!', text:'Thank you very much for choosing TOMIK 🙏', confirmButtonText:'Continue' });
+    }
+
+// After computing subtotal
+const cardButtonDisabled = subtotal < 37;
+
+// choose payment method (card or cash)
+window.__payMethod = null;
+const payHtml = `
+  <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-top:10px;">
+    ${cardButtonDisabled ? 
+      '<button style="padding:14px 20px;border-radius:8px;background:#6c757d;border:none;color:#fff;cursor:not-allowed">💳 Card (min €37)</button>' 
+      : '<button style="padding:14px 20px;border-radius:8px;background:#0a74ff;border:none;color:#fff;cursor:pointer" onclick="window.__payMethod=\'card\'; Swal.clickConfirm();">💳 Card (Stripe)</button>'
+    }
+    <button style="padding:14px 20px;border-radius:8px;background:#28a745;border:none;color:#fff;cursor:pointer" onclick=" window.__payMethod='cash'; Swal.close(); Swal.fire({ icon: 'info', title: 'Cash Payment', html: '<p>Please proceed to the cashier and pay in cash.</p>', confirmButtonText: 'Got it', allowOutsideClick: false, allowEscapeKey: false }); ">💵 Cash</button>
+  </div>
+`;
+    const { value: payChoice } = await Swal.fire({
+      title:'Select payment method',
+      html: payHtml,
+      showCancelButton: true,
+      cancelButtonText:'Cancel',
+      confirmButtonText:'Proceed',
+      allowOutsideClick:false,
+      preConfirm: () => {
+        if(!window.__payMethod) Swal.showValidationMessage('Please choose Card or Cash');
+        return window.__payMethod;
+      }
+    });
+    const method = payChoice || window.__payMethod;
+
+    // Proceed with server call to create payment for all pending orders on that table
+    const resp = await fetch('api.php?action=proceed_payment', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ table_number: tableNumber, tip: tipAmount, payment_method: method })
+    });
+    const result = await resp.json();
+    if(result.error) throw new Error(result.error);
+
+if (method === 'card') {
+  // server returned checkout link
+  if (result.payment_link) {
+    window.location.href = result.payment_link;
+  } else {
+    throw new Error('No payment link returned');
+  }
+} else {
+  // Cash paid: server marked orders as paid
+  await Swal.fire({
+    icon: 'success',
+    title: 'Cash Payment Required',
+    html: 'Please proceed to the till and pay in cash. Thank you!',
+    confirmButtonText: 'Got it',
+    allowOutsideClick: false,
+    allowEscapeKey: false
+  });
+}
+
+  } catch(err){
+    console.error(err);
+    Swal.fire({ icon:'error', title:'Error', text: err.message || 'Something went wrong' });
+  }
+}
+
+/* Tip helper functions used inside SweetAlert dialog */
+window.selectTip = function(t){ window.__selectedTip = t; Swal.clickConfirm(); };
+window.selectCustomFixed = function(){
+  const el = document.getElementById('swal-custom-fixed');
+  const val = parseFloat(el?.value);
+  if(isNaN(val) || val < 0){ Swal.showValidationMessage('Enter a valid amount'); return; }
+  window.__selectedTip = {type:'fixed', value: val}; Swal.clickConfirm();
+};
+window.selectCustomPercent = function(){
+  const el = document.getElementById('swal-custom-percent');
+  const val = parseFloat(el?.value);
+  if(isNaN(val) || val < 0){ Swal.showValidationMessage('Enter a valid percent'); return; }
+  window.__selectedTip = {type:'percent', value: val/100}; Swal.clickConfirm();
+};
+
+</script>
+
+<script>
+  // Show/hide button when scrolling
+  window.onscroll = function() {
+    const btn = document.getElementById("backToTop");
+    if (document.body.scrollTop > 200 || document.documentElement.scrollTop > 200) {
+      btn.style.display = "block";
+    } else {
+      btn.style.display = "none";
+    }
+  };
+
+  // Scroll back to top
+  document.getElementById("backToTop").onclick = function() {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+</script>
+	<!-- move top icon -->
+		<!-- Back to top -->
+<!--	<a href="index.html#home" class="move-top text-center">
+		<i class="icofont-arrow-up"></i>
+	</a>
+	<!-- //move top icon -->
+</body>
+</html>
